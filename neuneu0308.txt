@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Anmeldeformular - Einzel- und Mannschaftsnennung</title>
+  <style>
+    body {
+      font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 40px 20px;
+      color: #1a1a1a;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+    }
+    @media (max-width: 850px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+      font-size: 24px;
+      padding-bottom: 8px;
+    }
+    .heading-border {
+      border-bottom: 3px solid #e1dd20;
+      margin-bottom: 24px;
+    }
+    .countdown-banner {
+      background-color: #455a64;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+    .countdown-expired {
+      background-color: #c62828;
+    }
+    .confirm-dialog {
+      border: none;
+      border-radius: 8px;
+      padding: 28px;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-width: 440px;
+      font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+      animation: dialogFadeIn 0.3s ease-out;
+    }
+    @keyframes dialogFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .confirm-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    .dialog-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #1a1a1a;
+      margin-top: 0;
+      margin-bottom: 24px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .dialog-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .dialog-buttons button, .btn-submit {
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    .dialog-buttons button:active, .btn-submit:active {
+      transform: scale(0.97);
+    }
+    .btn-submit {
+      background-color: #e1dd20;
+      color: #1a1a1a;
+      width: 100%;
+      margin-top: 20px;
+    }
+    .btn-submit:hover {
+      background-color: #c9c51b;
+    }
+    .btn-submit:disabled {
+      background-color: #cccccc !important;
+      color: #666666 !important;
+      cursor: not-allowed;
+    }
+    .form-group-custom {
+      margin-bottom: 18px;
+    }
+    .form-group-custom label {
+      font-weight: 600;
+      font-size: 14px;
+      color: #1a1a1a;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .form-group-custom input[type="text"],
+    .form-group-custom input[type="date"],
+    .form-group-custom select {
+      width: 100%;
+      padding: 12px;
+      box-sizing: border-box;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      font-size: 14px;
+      background-color: #ffffff;
+      color: #1a1a1a;
+    }
+    .form-group-custom input:focus, .form-group-custom select:focus {
+      outline: none;
+      border-color: #e1dd20;
+      box-shadow: 0 0 4px rgba(225, 221, 32, 0.4);
+    }
+    #statusMessage {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 4px;
+      display: none;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .status-success {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+    .status-error {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+    .info-text {
+      font-size: 12px;
+      color: #666666;
+      margin-top: 4px;
+      margin-bottom: 14px;
+    }
+    .info-text-top {
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+    .radio-group label, .checkbox-group label {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .section-subtitle {
+      font-weight: 700;
+      font-size: 16px;
+      margin-top: 20px;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="form-grid">
+    
+    <!-- LINKER TEIL: Einzelanmeldung -->
+    <div>
+      <h2>Online Nennung für die Veranstaltungen in Gera</h2>
+      <p class="info-text-top" style="color: #1a1a1a;">
+        offen vom 01.08.2026 bis 20.08.2026 danach am Veranstaltungstag vor Ort:
+      </p>
+      <div id="countdownBanner" class="countdown-banner">Berechne verbleibende Zeit...</div>
+      <div class="heading-border"></div>
+
+      <form id="nennungForm" method="POST">
+        <!-- Der Web3Forms Zugriffsschlüssel für Einzelnennung -->
+        <input type="hidden" name="access_key" value="43ed5404-8c29-4671-b127-a297cfaf2492">
+        <input type="hidden" id="formsparkSubject" name="subject" value="Neue Onlinenennung">
+        <input type="checkbox" name="botcheck" style="display: none;">
+
+        <!-- Veranstaltung -->
+        <div class="form-group-custom">
+          <label for="veranstaltung">Veranstaltung: </label>
+          <select id="veranstaltung" name="Veranstaltung" required style="cursor: pointer;">
+            <option value="" disabled selected>Bitte wählen...</option>
+            <option value="Superkart">22.08. Superkart 5. & 6.TM</option>
+            <option value="Jugendkart">23.08. Jugendkart 6. TM</option>
+          </select>
+        </div>
+
+        <!-- Klasse -->
+        <div class="form-group-custom">
+          <label for="klasse">Klasse: </label>
+          <input type="text" id="klasse" name="Klasse" required>
+        </div>
+
+        <!-- Verband -->
+        <div class="form-group-custom radio-group">
+          <label>Verband: </label>
+          <div style="display: flex; flex-wrap: wrap; gap: 15px; padding: 6px 0;">
+            <label><input type="radio" name="Verband" value="AvD"> AvD</label>
+            <label><input type="radio" name="Verband" value="ACV"> ACV</label>
+            <label><input type="radio" name="Verband" value="ADAC"> ADAC</label>
+            <label><input type="radio" name="Verband" value="DMV" checked> DMV</label>
+            <label><input type="radio" name="Verband" value="ADMV"> ADMV</label>
+          </div>
+        </div>
+
+        <!-- Verein -->
+        <div class="form-group-custom">
+          <label for="individualClub">Verein: </label>
+          <input type="text" id="individualClub" name="Verein_Einzel" list="vereinList" required>
+          <datalist id="vereinList">
+            <option value="MSC Jena e. V. im ADAC"></option>
+            <option value="Kart-Slalom-Team Möller"></option>
+            <option value="MC Eisenach e. V. im ADAC"></option>
+            <option value="MC Holzl. Hermsd. Kreuz e. V. im ADAC"></option>
+            <option value="MC Jena e.V. im DMV"></option>
+            <option value="MC Kali Sondershausen e. V. im ADAC"></option>
+            <option value="MC Smalcalda e.V. im ADMV"></option>
+            <option value="MC Venedig Erfurt e.V. im DMV"></option>
+            <option value="MSC Kölleda e.V. im ADAC"></option>
+            <option value="MSC Kyffhäuser-Clingen im ADAC"></option>
+            <option value="MSC Nordhausen e. V. im ADAC"></option>
+            <option value="MSC Pößneck e.V. im DMV"></option>
+            <option value="MTC Gera e.V. im AvD"></option>
+            <option value="MV Zella-Mehlis e. V. im DMV"></option>
+            <option value="Nordhäuser MSC e.V. im ADAC"></option>
+            <option value="PMC Gotha e. V. im DMV"></option>
+            <option value="RSG Stadtroda im DMV"></option>
+          </datalist>
+          <p class="info-text">Falls Ihr Verein nicht in der Liste ist, tippen Sie den Namen einfach manuell ein.</p>
+        </div>
+
+        <!-- Reg. Nr. -->
+        <div class="form-group-custom" style="margin-bottom: 10px;">
+          <label for="regNr">Reg. Nr.: </label>
+          <input type="text" id="regNr" name="Reg_Nr" required style="padding: 12px; width: 100%; max-width: 215px; box-sizing: border-box;">
+        </div>
+
+        <!-- Mannschaftsfahrer -->
+        <div class="form-group-custom checkbox-group" style="margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="mannschaftsfahrer" name="Mannschaftsfahrer" value="Ja">
+            <label for="mannschaftsfahrer" style="white-space: nowrap;">Mannschaftsfahrer</label>
+          </div>
+        </div>
+
+        <!-- Name -->
+        <div class="form-group-custom">
+          <label for="nachname">Name: </label>
+          <input type="text" id="nachname" name="Nachname" required>
+        </div>
+
+        <!-- Vorname -->
+        <div class="form-group-custom">
+          <label for="vorname">Vorname: </label>
+          <input type="text" id="vorname" name="Vorname" required>
+        </div>
+
+        <!-- Geburtstag -->
+        <div class="form-group-custom">
+          <label for="geburtstag">Geburtstag:</label>
+          <input type="date" id="geburtstag" name="Geburtstag" required>
+        </div>
+
+        <!-- Straße -->
+        <div class="form-group-custom">
+          <label for="strasse">Straße: </label>
+          <input type="text" id="strasse" name="Strasse" required>
+        </div>
+
+        <!-- PLZ & Ort -->
+        <div style="display: flex; gap: 15px;" class="form-group-custom">
+          <div style="flex: 1;">
+            <label for="plz">PLZ:</label>
+            <input type="text" id="plz" name="PLZ" required>
+          </div>
+          <div style="flex: 2;">
+            <label for="ort">Ort: </label>
+            <input type="text" id="ort"                         </div> <!-- Ende PLZ & Ort -->
+
+        <button type="submit" class="btn-submit" id="submitBtnEinzel">Einzelnennung absenden</button>
+      </form>
+    </div> <!-- Ende Einzelanmeldung -->
+
+  </div> <!-- Schließt das alte form-grid, um die Spalten aufzulösen -->
+
+  <!-- RECHTER BZW. UNTERER TEIL: Mannschaftsnennung komplett eigenständig darunter -->
+  <div class="team-section" style="margin-top: 60px; max-width: 525px;">
+    <h2>Mannschaftsnennung</h2>
+    <div class="heading-border"></div>
+    
+    <form id="teamForm" method="POST">
+      <!-- Der Web3Forms Zugriffsschlüssel für Mannschaftsnennung -->
+      <input type="hidden" name="access_key" value="91ce1d62-635d-4d42-8b70-b7c87f703c84">
+      <input type="hidden" name="subject" value="Neue Mannschaftsnennung">
+      <input type="checkbox" name="botcheck" style="display: none;">
+
+      <div class="form-group-custom">
+        <label for="teamName">Mannschaftsname:</label>
+        <input type="text" id="teamName" name="Mannschaftsname" required>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="teamClub">Verein: </label>
+        <input type="text" id="teamClub" name="Verein_Mannschaft" list="vereinList" required>
+        <p class="info-text">Falls Ihr Verein nicht in der Liste ist, tippen Sie den Namen einfach manuell ein.</p>
+      </div>
+
+      <div class="section-subtitle">Teilnehmer (3 bis 5 Personen): </div>
+      <p class="info-text" style="margin-bottom: 20px;">Füllen Sie die Felder bitte lückenlos von oben nach unten aus.</p>
+
+      <div class="form-group-custom">
+        <label for="member1">1. Teilnehmer *</label>
+        <input type="text" id="member1" name="Teilnehmer_1" required>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="member2">2. Teilnehmer *</label>
+        <input type="text" id="member2" name="Teilnehmer_2" required>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="member3">3. Teilnehmer *</label>
+        <input type="text" id="member3" name="Teilnehmer_3" required>
+      </div>
+
+      <div class="form-group-custom">
+        <label for="member4">4. Teilnehmer (optional)</label>
+        <input type="text" id="member4" name="Teilnehmer_4">
+      </div>
+
+      <div class="form-group-custom">
+        <label for="member5">5. Teilnehmer (optional)</label>
+        <input type="text" id="member5" name="Teilnehmer_5">
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtnTeam">Mannschaftnennung absenden</button>
+    </form>
+  </div>
+
+  <!-- Zentraler Bereich für Statusmeldungen -->
+  <div id="statusMessage"></div>
+</div> <!-- Ende container -->
+
+<!-- NATIVES DIALOG-FENSTER (BESTÄTIGUNG) -->
+<dialog id="confirmDialog" class="confirm-dialog">
+  <p class="dialog-text">Möchten Sie das Formular wirklich absenden?</p>
+  <div class="dialog-buttons">
+    <button id="cancelBtn" type="button" style="background: #e0e0e0; color: #333;">Abbrechen</button>
+    <button id="confirmBtn" type="button" style="background: #455a64; color: #fff;">Bestätigen</button>
+  </div>
+</dialog>
+
+<script>
+const einzelForm = document.getElementById('nennungForm');
+const teamForm = document.getElementById('teamForm');
+const dialog = document.getElementById('confirmDialog');
+const cancelBtn = document.getElementById('cancelBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+const statusMessage = document.getElementById('statusMessage');
+const countdownBanner = document.getElementById('countdownBanner');
+
+let currentActiveForm = null;
+
+function updateCountdown() {
+    const targetDate = new Date('2026-08-20T23:59:59').getTime();
+    const now = new Date().getTime();
+    const difference = targetDate - now;
+
+    if (difference <= 0) {
+        countdownBanner.textContent = "Online-Nennung geschlossen! Nennung vor Ort möglich.";
+        countdownBanner.classList.add('countdown-expired');
+        return;
+    }
+
+    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+
+    countdownBanner.textContent = `Noch ${days} Tage, ${hours} Std. und ${minutes} Min. verbleibend`;
+}
+setInterval(updateCountdown, 60000);
+updateCountdown();
+
+if (einzelForm) {
+    einzelForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        currentActiveForm = einzelForm;
+        dialog.showModal();
+    });
+}
+
+if (teamForm) {
+    teamForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        currentActiveForm = teamForm;
+        dialog.showModal();
+    });
+}
+
+cancelBtn.addEventListener('click', function() {
+    dialog.close();
+    currentActiveForm = null;
+});
+
+confirmBtn.addEventListener('click', function() {
+    dialog.close();
+    if (!currentActiveForm) return;
+
+    const form = currentActiveForm;
+    const submitBtn = form.querySelector('.btn-submit');
+    const originalText = submitBtn.textContent;
+
+    submitBtn.textContent = "Wird gesendet...";
+    submitBtn.disabled = true;
+
+    if (statusMessage) {
+        statusMessage.style.display = 'block';
+        statusMessage.className = 'status-success';
+        statusMessage.textContent = 'Ihre Nennung wird übertragen...';
+    }
+
+    // Falls die Datei lokal läuft (file:///), nutzen wir den direkten Form-Submit als Fallback
+    if (window.location.protocol === 'file:') {
+        form.action = 'https://web3forms.com';
+        form.method = 'POST';
+        // Entferne temporär den AJAX-Schutz, um normales Absenden zu erlauben
+        const nativeFormSubmit = HTMLFormElement.prototype.submit;
+        nativeFormSubmit.call(form);
+        return;
+    }
+
+    // Standard AJAX-Versand für Webserver (Verhindert weißen Bildschirm)
+    const formData = new FormData(form);
+    const object = Object.fromEntries(formData);
+    const json = JSON.stringify(object);
+
+    fetch('https://web3forms.com', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: json
+    })
+    .then(async (response) => {
+        let res = await response.json();
+        if (response.status === 200 && res.success) {
+            statusMessage.className = 'status-success';
+            statusMessage.textContent = 'Erfolg! Ihre Nennung wurde erfolgreich gesendet.';
+            form.reset();
+        } else {
+            statusMessage.className = 'status-error';
+            statusMessage.textContent = 'Fehler: ' + (res.message || 'Übertragung fehlgeschlagen.');
+        }
+    })
+    .catch(error => {
+        console.error('Fetch Fehler:', error);
+        statusMessage.className = 'status-error';
+        statusMessage.textContent = 'Netzwerkfehler: Senden fehlgeschlagen. Bitte laden Sie die Datei auf einen Webserver.';
+    })
+    .finally(() => {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        currentActiveForm = null;
+    });
+});
+</script>
